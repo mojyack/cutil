@@ -11,13 +11,9 @@ auto print_bytes(const std::span<const std::byte> data) -> void {
 }
 } // namespace
 
-auto main(int argc, char** argv) -> int {
-    if(argc < 2) {
-        return 1;
-    }
-
+auto main(const int argc, const char* const* const argv) -> int {
     auto engine = RandomEngine();
-    if(const auto command = std::string_view(argv[1]); command == "1") {
+    if(argc < 2 || argv[1][0] == '1') {
         std::println("random test");
         auto v = std::vector<std::byte>();
         for(auto i = 0; i <= 64; i += 1) {
@@ -28,7 +24,7 @@ auto main(int argc, char** argv) -> int {
         }
         print_bytes(engine.generate(32));
         print_bytes(engine.generate<32>());
-    } else if(command == "2") {
+    } else if(argv[1][0] == '2') {
         std::println("benchmark");
         auto v = std::array<std::byte, 32>();
         for(auto i = 0; i <= 500000000; i += 1) {
