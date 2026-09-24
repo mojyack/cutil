@@ -8,16 +8,20 @@ auto main() -> int {
     constexpr auto num_iterates = 100;
     constexpr auto num_threads  = 100;
 
-    auto running     = true;
+    auto running     = std::atomic_bool(true);
     auto count       = std::atomic_int(0);
     auto exitted     = std::atomic_int(0);
     auto multi_event = MultiEvent();
     auto threads     = std::array<std::thread, num_threads>();
     for(auto& thread : threads) {
         thread = std::thread([&]() {
-            while(running) {
+            while(true) {
+                const auto token = multi_event.prepare();
+                if(!running) {
+                    break;
+                }
                 count.fetch_add(1);
-                multi_event.wait();
+                multi_event.wait(token);
             }
             exitted.fetch_add(1);
         });
@@ -30,9 +34,7 @@ auto main() -> int {
     std::println("ideal={} result={}", num_iterates * num_threads, int(count));
 
     running = false;
-    while(exitted != num_threads) {
-        multi_event.notify_unblock();
-    }
+    multi_event.notify();
     for(auto& thread : threads) {
         thread.join();
     }

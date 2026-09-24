@@ -19,11 +19,8 @@ struct ThreadPool {
         }
     }
 
-    auto stop() -> void {
-        while(finished != N) {
-            event.notify_unblock();
-            std::this_thread::yield();
-        }
+    auto join() -> void {
+        event.notify();
         for(auto& thread : threads) {
             thread.join();
         }
